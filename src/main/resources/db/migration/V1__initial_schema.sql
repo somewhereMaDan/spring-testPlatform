@@ -1,7 +1,7 @@
 -- USERS
 CREATE TABLE users
 (
-    id         BIGSERIAL PRIMARY KEY,
+    id         UUID PRIMARY KEY,
     name       VARCHAR(255),
     email      VARCHAR(255) UNIQUE NOT NULL,
     password   VARCHAR(255)        NOT NULL,
@@ -12,12 +12,12 @@ CREATE TABLE users
 -- ONLINE TEST
 CREATE TABLE online_test
 (
-    ot_id               BIGSERIAL PRIMARY KEY,
+    ot_id               UUID PRIMARY KEY,
     ot_title            VARCHAR(255),
     ot_description      TEXT,
     ot_total_questions  INTEGER,
     ot_duration_minutes INTEGER,
-    ot_created_by       BIGINT,
+    ot_created_by       UUID,
     ot_created_at       TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT fk_online_test_user
@@ -27,10 +27,10 @@ CREATE TABLE online_test
 -- QUESTION BANK
 CREATE TABLE question_bank
 (
-    qb_id         BIGSERIAL PRIMARY KEY,
+    qb_id         UUID PRIMARY KEY,
     qb_title      VARCHAR(255),
     qb_created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    qb_test_id    BIGINT,
+    qb_test_id    UUID,
 
     CONSTRAINT fk_question_test
         FOREIGN KEY (qb_test_id) REFERENCES online_test (ot_id)
@@ -39,11 +39,11 @@ CREATE TABLE question_bank
 -- QUESTION OPTIONS
 CREATE TABLE question_options
 (
-    qo_id          BIGSERIAL PRIMARY KEY,
+    qo_id          UUID PRIMARY KEY,
     qo_text        VARCHAR(255),
     qo_is_correct  BOOLEAN   DEFAULT FALSE,
     qo_created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    qo_question_id BIGINT,
+    qo_question_id UUID,
 
     CONSTRAINT fk_option_question
         FOREIGN KEY (qo_question_id) REFERENCES question_bank (qb_id)
@@ -52,9 +52,9 @@ CREATE TABLE question_options
 -- TEST ATTEMPT
 CREATE TABLE test_attempt
 (
-    ta_id             BIGSERIAL PRIMARY KEY,
-    ta_user_id        BIGINT,
-    ta_test_id        BIGINT,
+    ta_id             UUID PRIMARY KEY,
+    ta_user_id        UUID,
+    ta_test_id        UUID,
     ta_attempt_number INTEGER,
     ta_status         VARCHAR(30) CHECK (ta_status IN (
                                                        'NOT_STARTED', 'IN_PROGRESS', 'SUBMITTED', 'AUTO_SUBMITTED', 'EXPIRED'
@@ -74,10 +74,10 @@ CREATE TABLE test_attempt
 -- TEST ATTEMPT DETAILS
 CREATE TABLE test_attempt_details
 (
-    tad_id                 BIGSERIAL PRIMARY KEY,
-    tad_attempt_id         BIGINT,
-    tad_question_id        BIGINT,
-    tad_selected_option_id BIGINT,
+    tad_id                 UUID PRIMARY KEY,
+    tad_attempt_id         UUID,
+    tad_question_id        UUID,
+    tad_selected_option_id UUID,
 
     CONSTRAINT fk_tad_attempt
         FOREIGN KEY (tad_attempt_id) REFERENCES test_attempt (ta_id),

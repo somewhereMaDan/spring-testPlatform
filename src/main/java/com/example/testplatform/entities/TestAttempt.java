@@ -1,17 +1,20 @@
 package com.example.testplatform.entities;
 
 import jakarta.persistence.*;
+import lombok.Data;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
+@Data
 @Entity
 @Table(name = "test_attempt")
 public class TestAttempt {
   @Id
-  @GeneratedValue(strategy = GenerationType.IDENTITY)
-  private Long taId;              // → ta_id ✓
+  @GeneratedValue(strategy = GenerationType.UUID)
+  private UUID taId;              // → ta_id ✓
 
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "ta_user_id")
