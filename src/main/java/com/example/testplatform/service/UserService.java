@@ -22,6 +22,7 @@ import com.example.testplatform.dto.OnlineTest.req.SubmitTestReq;
 import com.example.testplatform.dto.OnlineTest.res.OptionResponse;
 import com.example.testplatform.dto.OnlineTest.res.QuestionResponse;
 import com.example.testplatform.dto.OnlineTest.res.StartTestResponse;
+import com.example.testplatform.dto.OnlineTest.res.SubmitTestResponse;
 import com.example.testplatform.dto.UserPrincipal;
 import com.example.testplatform.entities.OnlineTest;
 import com.example.testplatform.entities.Question;
@@ -98,6 +99,7 @@ public class UserService {
 
     StartTestProjection first = rows.getFirst();
     return new StartTestResponse(
+        "test details fetched",
         first.getOtId(),
         first.getOtTitle(),
         first.getOtTotalQues(),
@@ -129,7 +131,7 @@ public class UserService {
   }
 
   @Transactional
-  public void submitTest(SubmitTestReq req) throws JsonProcessingException {
+  public SubmitTestResponse submitTest(SubmitTestReq req) throws JsonProcessingException {
     ObjectMapper mapper = new ObjectMapper();
     mapper.enable(SerializationFeature.INDENT_OUTPUT); // Pretty print
     System.out.println(mapper.writeValueAsString(req));
@@ -201,6 +203,6 @@ public class UserService {
       new_ta.setTaPassed(true);
     }
     TestAttemptModal.save(ta);
+    return new SubmitTestResponse("test details fetched");
   }
-
 }

@@ -1,15 +1,16 @@
 package com.example.testplatform.dto.OnlineTest.res;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import lombok.AllArgsConstructor;
+import lombok.Data;
+
 @Data
 @AllArgsConstructor
 public class StartTestResponse {
+  private String message;
   private UUID ot_id;
   private String ot_title;
   private int ot_total_questions;

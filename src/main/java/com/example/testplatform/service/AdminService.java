@@ -1,10 +1,14 @@
 package com.example.testplatform.service;
 
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.example.testplatform.Repository.QuestionOptionRepository;
 import com.example.testplatform.Repository.QuestionRepository;
 import com.example.testplatform.Repository.TestRepository;
 import com.example.testplatform.dto.OnlineTest.req.CreateQuesReq;
 import com.example.testplatform.dto.OnlineTest.req.OnlineTestReq;
+import com.example.testplatform.dto.OnlineTest.res.CreateQuesResponse;
 import com.example.testplatform.dto.OnlineTest.res.OnlineTestRes;
 import com.example.testplatform.entities.OnlineTest;
 import com.example.testplatform.entities.Question;
@@ -12,9 +16,8 @@ import com.example.testplatform.entities.QuestionOption;
 import com.example.testplatform.entities.User;
 import com.example.testplatform.exception.BadRequestException;
 import com.example.testplatform.exception.NotFoundException;
+
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -45,49 +48,50 @@ public class AdminService {
     OnlineTest newTest = TestModal.save(test);
 
     return new OnlineTestRes(
+        "test created",
         newTest.getOtId(),
         newTest.getOtTitle(),
         newTest.getOtDescription(),
         newTest.getOtTotalQuestions(),
-        newTest.getOtDurationMinutes()
-    );
+        newTest.getOtDurationMinutes());
   }
 
-//  {
-//    "otId": "5c8e9c0d-7d57-4d73-a8cb-d9f57c1f42aa",
-//      "questions": [
-//    {
-//      "qbTitle": "Capital of India?",
-//        "options": [
-//      {
-//        "qoText": "Mumbai",
-//          "qoIsCorrect": false
-//      },
-//      {
-//        "qoText": "Delhi",
-//          "qoIsCorrect": true
-//      },
-//      {
-//        "qoText": "Pune",
-//          "qoIsCorrect": false
-//      },
-//      {
-//        "qoText": "Chennai",
-//          "qoIsCorrect": false
-//      }
-//      ]
-//    }
-//  ]
-//  }
+  // {
+  // "otId": "5c8e9c0d-7d57-4d73-a8cb-d9f57c1f42aa",
+  // "questions": [
+  // {
+  // "qbTitle": "Capital of India?",
+  // "options": [
+  // {
+  // "qoText": "Mumbai",
+  // "qoIsCorrect": false
+  // },
+  // {
+  // "qoText": "Delhi",
+  // "qoIsCorrect": true
+  // },
+  // {
+  // "qoText": "Pune",
+  // "qoIsCorrect": false
+  // },
+  // {
+  // "qoText": "Chennai",
+  // "qoIsCorrect": false
+  // }
+  // ]
+  // }
+  // ]
+  // }
 
   @Transactional
-  public void createQuestion(CreateQuesReq req){
+  public CreateQuesResponse createQuestion(CreateQuesReq req) {
     OnlineTest test = TestModal.findById(req.otId()).orElseThrow(() -> new NotFoundException("Test not found"));
 
     var Questions = req.questions();
 
-    for(CreateQuesReq.QuesReq ques : Questions){
-      if(ques.options().size() <= 1) throw new BadRequestException("Options should be more than 1");
+    for (CreateQuesReq.QuesReq ques : Questions) {
+      if (ques.options().size() <= 1)
+        throw new BadRequestException("Options should be more than 1");
 
       Question newQues = new Question();
       newQues.setQbTitle(ques.qbTitle());
@@ -101,20 +105,22 @@ public class AdminService {
 
       boolean hasCorrectOption = false;
 
-      for(CreateQuesReq.QuesOptionReq option: options){
+      for (CreateQuesReq.QuesOptionReq option : options) {
         QuestionOption newOption = new QuestionOption();
         newOption.setQoText(option.qoText());
 
-        if(option.qoIsCorrect()) hasCorrectOption = true;
+        if (option.qoIsCorrect())
+          hasCorrectOption = true;
         newOption.setQoIsCorrect(option.qoIsCorrect());
         newOption.setQuestion(newQues); // JPA reads newQues.getQbId(), qo_question_id = question.qb_id
 
         newOption = QuestionOptionModal.save(newOption);
       }
 
-      if(!hasCorrectOption){
+      if (!hasCorrectOption) {
         throw new BadRequestException("Question must have at least 1 option correct");
       }
     }
+    return new CreateQuesResponse("questions inserted");
   }
 }

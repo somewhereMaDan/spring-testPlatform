@@ -1,13 +1,18 @@
 package com.example.testplatform.controller;
 
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
 import com.example.testplatform.dto.OnlineTest.req.CreateQuesReq;
 import com.example.testplatform.dto.OnlineTest.req.OnlineTestReq;
+import com.example.testplatform.dto.OnlineTest.res.CreateQuesResponse;
+import com.example.testplatform.dto.OnlineTest.res.OnlineTestRes;
 import com.example.testplatform.service.AdminService;
-import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
 
-import java.util.Map;
+import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
 @RestController
@@ -16,13 +21,14 @@ public class AdminController {
   private final AdminService adminService;
 
   @PostMapping("create-test")
-  public ResponseEntity<?> createTest(@RequestBody OnlineTestReq req) {
-    return ResponseEntity.ok(Map.of("message", "test created", "test", adminService.createTest(req)));
+  public ResponseEntity<OnlineTestRes> createTest(@RequestBody OnlineTestReq req) {
+    // return ResponseEntity.ok(Map.of("message", "test created", "test", adminService.createTest(req)));
+    return ResponseEntity.ok(adminService.createTest(req));
   }
 
   @PostMapping("create-ques")
-  public ResponseEntity<?> createQues(@RequestBody CreateQuesReq req){
-    adminService.createQuestion(req);
-    return ResponseEntity.ok(Map.of("message", "questions inserted"));
+  public ResponseEntity<CreateQuesResponse> createQues(@RequestBody CreateQuesReq req){
+    CreateQuesResponse response = adminService.createQuestion(req);
+    return ResponseEntity.ok(response);
   }
 }
