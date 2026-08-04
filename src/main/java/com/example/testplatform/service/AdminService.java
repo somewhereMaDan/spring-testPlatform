@@ -1,11 +1,15 @@
 package com.example.testplatform.service;
 
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.example.testplatform.Repository.QuestionOptionRepository;
 import com.example.testplatform.Repository.QuestionRepository;
+import com.example.testplatform.Repository.TestAttemptRepository;
 import com.example.testplatform.Repository.TestRepository;
+import com.example.testplatform.dto.OnlineTest.db_fetch.TestAttemptSummary;
 import com.example.testplatform.dto.OnlineTest.req.CreateQuesReq;
 import com.example.testplatform.dto.OnlineTest.req.OnlineTestReq;
 import com.example.testplatform.dto.OnlineTest.res.CreateQuesResponse;
@@ -16,6 +20,7 @@ import com.example.testplatform.entities.QuestionOption;
 import com.example.testplatform.entities.User;
 import com.example.testplatform.exception.BadRequestException;
 import com.example.testplatform.exception.NotFoundException;
+import com.fasterxml.jackson.core.JsonProcessingException;
 
 import lombok.RequiredArgsConstructor;
 
@@ -26,6 +31,7 @@ public class AdminService {
   private final TestRepository TestModal;
   private final QuestionRepository QuestionModal;
   private final QuestionOptionRepository QuestionOptionModal;
+  private final TestAttemptRepository TestAttemptModal;
 
   public OnlineTestRes createTest(OnlineTestReq req) {
 
@@ -122,5 +128,10 @@ public class AdminService {
       }
     }
     return new CreateQuesResponse("questions inserted");
+  }
+
+  public List<TestAttemptSummary> getAllTestDetails() throws JsonProcessingException {
+    return TestAttemptModal.findAllSummaries();
+    // testAttempts.forEach(System.out::println);
   }
 }

@@ -1,13 +1,14 @@
 package com.example.testplatform.Repository;
 
-import com.example.testplatform.entities.OnlineTest;
-import com.example.testplatform.projection.StartTestProjection;
+import java.util.List;
+import java.util.UUID;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import java.util.List;
-import java.util.UUID;
+import com.example.testplatform.entities.OnlineTest;
+import com.example.testplatform.projection.StartTestProjection;
 
 //public interface TestRepository extends JpaRepository<OnlineTest, UUID> {
 //  @Query("""
@@ -48,8 +49,6 @@ public interface TestRepository extends JpaRepository<OnlineTest, UUID> {
             ORDER BY qb.qb_created_at, qo.qo_created_at """,
       nativeQuery = true)
   List<StartTestProjection> findTestData(@Param("testId") UUID testId);
-
-
 }
 
 //  T1 | AWS Basics | Q1 | EC2 is?      | O1 | Compute Service

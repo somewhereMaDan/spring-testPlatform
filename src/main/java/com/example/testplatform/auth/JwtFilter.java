@@ -1,14 +1,14 @@
 package com.example.testplatform.auth;
 
-import com.example.testplatform.dto.UserPrincipal;
-import com.example.testplatform.exception.UnauthorizedException;
-import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.security.Keys;
-import jakarta.servlet.FilterChain;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.UUID;
+
+import javax.crypto.SecretKey;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -16,19 +16,28 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import javax.crypto.SecretKey;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.util.List;
-import java.util.UUID;
+import com.example.testplatform.dto.UserPrincipal;
+
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.JwtException;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 @Component
 public class JwtFilter extends OncePerRequestFilter {
   @Value("${jwt.secret}")
   private String secret;
 
+  private static final Logger log = LoggerFactory.getLogger(JwtFilter.class);
+
   @Override
-  protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain filterChain) throws ServletException, IOException {
+  protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain filterChain)
+      throws ServletException, IOException {
     String header = req.getHeader("Authorization");
 
     if (header == null || !header.startsWith(("Bearer "))) {
@@ -49,23 +58,30 @@ public class JwtFilter extends OncePerRequestFilter {
 
       var principal = new UserPrincipal(userId, email, role);
 
-      var auth = new UsernamePasswordAuthenticationToken(principal, null, List.of(new SimpleGrantedAuthority("ROLE_" + role)));
-//      Current user:
-//      userId = ""
-//      email = abc@test.com
-//      authorities = [ROLE_ADMIN]
+      var auth = new UsernamePasswordAuthenticationToken(principal, null,
+          List.of(new SimpleGrantedAuthority("ROLE_" + role)));
+      // Current user:
+      // userId = ""
+      // email = abc@test.com
+      // authorities = [ROLE_ADMIN]
 
       SecurityContextHolder.getContext().setAuthentication(auth);
-      // this stores data like req.user  (line 51 and 53) so we'll be able to fetch data for the user throughout the login session
+      // this stores data like req.user (line 51 and 53) so we'll be able to fetch
+      // data for the user throughout the login session
       System.out.println("JWT FILTER EXECUTED");
 
       System.out.println(
           SecurityContextHolder
               .getContext()
-              .getAuthentication()
-      );
-    } catch (Exception e) {
-      e.printStackTrace();
+              .getAuthentication());
+    } catch (ExpiredJwtException e) {
+      log.warn("JWT expired for request {}: {}", req.getRequestURI(), e.getMessage());
+      res.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Token expired");
+      return;
+    } catch (JwtException | IllegalArgumentException e) {
+      log.warn("Invalid JWT for request {}: {}", req.getRequestURI(), e.getMessage());
+      res.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid token");
+      return;
     }
     filterChain.doFilter(req, res);
   }
